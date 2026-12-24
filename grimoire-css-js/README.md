@@ -1,49 +1,94 @@
-# grimoire-css-js
+# Grimoire CSS for Node.js
 
-**Grimoire CSS JS** is a high-performance Node.js wrapper for [Grimoire CSS](https://github.com/persevie/grimoire-css), a Rust-powered CSS engine. It brings Grimoire’s advanced styling, optimization, and dynamic composition features to the JavaScript ecosystem - usable via CLI, API, or build tool plugins.
+`@persevie/grimoire-css-js` calls the Grimoire CSS engine from Node.js code.
+SDK 3.0.0 embeds Grimoire CSS 2.0.0 and requires Node.js 24. It compiles CSS
+with optimization, browser targets, design tokens, color functions, animations
+and incremental sessions.
 
-## Installation
-
-```bash
+```sh
 npm i @persevie/grimoire-css-js
 ```
 
-## Usage
+npm installs the native engine for macOS (arm64 and x64), Linux (arm64 and x64,
+glibc) or Windows x64 as an optional dependency. The package loads it at import
+and downloads nothing.
 
-### CLI
-
-```bash
-grimoire-css-js init           # Create config
-grimoire-css-js build          # Build CSS from sources
-grimoire-css-js shorten        # Convert long spell components to shorthands
-```
-
-### Node.js API
+## Compile sources in memory
 
 ```js
-const { start } = require('@persevie/grimoire-css-js')
-start('build') // or 'init', etc.
+import { compile, createSession } from '@persevie/grimoire-css-js/engine'
+
+const project = {
+  name: 'preview',
+  sources: [{ id: 'Card.html', text: '<div class="width:2px color:red"></div>' }],
+  settings: { browserslist: 'defaults' },
+}
+console.log((await compile(project)).css)
+
+const session = await createSession(project)
+try {
+  const result = await session.updateSource({
+    id: 'Card.html', version: 1,
+    text: '<div class="width:4px color:navy"></div>',
+  })
+  console.log(result.css)
+} finally {
+  await session.close()
+}
 ```
 
-### Configuration
+See the [in-memory API](engine/README.md) for settings replacement, tokens,
+diagnostics, cancellation, concurrency and ownership.
 
-All features are controlled via a single `grimoire.config.json` file. Define spells, scrolls, variables, projects, shared/critical CSS, and more. See [Grimoire CSS docs](https://github.com/persevie/grimoire-css#configuration) for details.
+## Build projects from disk
 
-## Build Tool Plugins
+This example assumes `projects[].inputPaths` in
+`grimoire/config/grimoire.config.json` lists your source files. In a new project,
+call `init()` first, configure those paths (for example `["index.html"]`), then
+call `build()`. Initialization creates an empty input list; it does not discover
+files automatically.
 
-- [Rollup](./plugins/grimoire-css-js-rollup)
-- [Vite](./plugins/grimoire-css-js-vite)
-- [Webpack](./plugins/grimoire-css-js-webpack)
+```js
+import { build, init } from '@persevie/grimoire-css-js'
+await init() // creates missing configuration
+const summary = await build()
+console.log(summary.outputs, summary.spellUses, summary.spellWarnings)
+```
 
-## Migration
+Both calls accept a project root and run the engine off the Node event loop.
+The SDK has no bundler plugins. For Vite, use `@persevie/vite-plugin-grimoire-css`
+from the [Grimoire CSS repository](https://github.com/persevie/grimoire-css). For
+webpack and Rollup, run `grimoire_css build --watch` next to the bundler.
 
-Convert existing CSS to Grimoire format using the [Transmutator](https://github.com/persevie/grimoire-css-transmutator) (CLI or Web UI).
+The CLI uses the same engine:
 
-## Resources
+```sh
+grimoire-css-js init
+grimoire-css-js build
+grimoire-css-js --version
+```
 
-- [Grimoire CSS Documentation](https://github.com/persevie/grimoire-css)
-- [Playground](https://grimoirecss.com/playground)
+Configuration lives in `grimoire/config/grimoire.config.json`.
+See the [engine guide](https://github.com/persevie/grimoire-css#configure-a-project)
+and [v2 migration guide](https://github.com/persevie/grimoire-css/blob/main/MIGRATION.md).
 
----
+## Develop this package
 
-Grimoire CSS JS brings the full power of Grimoire’s engine to JavaScript projects - no compromises, no boilerplate, just pure CSS magic.
+Use Node.js 24 and Rust 1.100.1. Check out the
+[Grimoire CSS repository](https://github.com/persevie/grimoire-css) beside this
+repository at the release tag in `engine-source.json`; the build rejects other engine
+sources. From this directory:
+
+```sh
+npm ci
+npm run build
+npm test
+npm run assemble
+npm run test:package -- /absolute/path/to/empty/directory
+```
+
+`npm run assemble` writes the publishable root package to `dist/`; its manifest
+names the five native packages at the same version. `npm run test:package` packs
+`dist/` and the native package of this machine, installs them offline in a new
+consumer and checks CommonJS, ES modules, TypeScript, sessions and the rejection
+of mismatched native metadata.

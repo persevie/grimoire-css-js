@@ -1,6 +1,6 @@
 {
   "name": "@persevie/grimoire-css-js-win32-x64-msvc",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "cpu": [
     "x64"
   ],
@@ -10,23 +10,16 @@
   ],
   "keywords": [
     "css",
-    "rust",
-    "styling",
-    "css-framework",
-    "animations",
     "css-compiler",
-    "utility-classes",
     "css-optimizer",
-    "language-agnostic",
-    "dynamic-styles",
-    "style-system",
-    "rust-frontend",
-    "rust-web"
+    "styling",
+    "rust",
+    "node-api"
   ],
   "author": "Dmitrii Shatokhin <dmtrshatokhin@gmail.com> (https://github.com/dmtrshat)",
   "license": "MIT",
   "engines": {
-    "node": ">= 12.22.0 < 13 || >= 14.17.0 < 15 || >= 15.12.0 < 16 || >= 16.0.0"
+    "node": ">=24 <25"
   },
   "repository": {
     "type": "git",

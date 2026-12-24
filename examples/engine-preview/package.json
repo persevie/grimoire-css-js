@@ -1,0 +1,22 @@
+{
+  "name": "grimoire-engine-preview",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "scripts": {
+    "start": "node src/server.ts",
+    "check": "tsc --noEmit",
+    "test": "node --test --test-concurrency=1 test/*.test.ts"
+  },
+  "dependencies": {
+    "@persevie/grimoire-css-js": "file:.local-sdk/persevie-grimoire-css-js-3.0.0.tgz",
+    "@persevie/grimoire-css-js-darwin-arm64": "file:.local-sdk/persevie-grimoire-css-js-darwin-arm64-3.0.0.tgz"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "typescript": "7.0.2"
+  }
+}

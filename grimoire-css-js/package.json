@@ -1,6 +1,8 @@
 {
   "name": "@persevie/grimoire-css-js",
-  "version": "2.0.0",
+  "version": "3.0.0",
+  "private": true,
+  "description": "Node.js SDK for the Grimoire CSS engine: in-memory compile and sessions, disk build and init.",
   "main": "index.js",
   "bin": "grimoire-css-js.js",
   "repository": {
@@ -11,23 +13,18 @@
   "license": "MIT",
   "keywords": [
     "css",
-    "rust",
-    "styling",
-    "css-framework",
-    "animations",
     "css-compiler",
-    "utility-classes",
     "css-optimizer",
-    "language-agnostic",
-    "dynamic-styles",
-    "style-system",
-    "rust-frontend",
-    "rust-web"
+    "styling",
+    "rust",
+    "node-api"
   ],
   "files": [
     "index.d.ts",
     "index.js",
-    "grimoire-css-js.js"
+    "grimoire-css-js.js",
+    "engine",
+    "engine-info.json"
   ],
   "napi": {
     "binaryName": "grimoire-css-js",
@@ -40,67 +37,36 @@
     ]
   },
   "engines": {
-    "node": ">= 12.22.0 < 13 || >= 14.17.0 < 15 || >= 15.12.0 < 16 || >= 16.0.0"
+    "node": ">=24 <25"
   },
   "publishConfig": {
     "registry": "https://registry.npmjs.org/",
     "access": "public"
   },
   "scripts": {
-    "artifacts": "napi artifacts",
-    "build": "napi build --platform --release",
-    "build:debug": "napi build --platform",
+    "build": "node scripts/build-engine.cjs",
+    "build:debug": "node scripts/build-engine.cjs --debug",
     "format": "run-p format:prettier format:rs format:toml",
     "format:prettier": "prettier . -w",
     "format:toml": "taplo format",
     "format:rs": "cargo fmt",
     "lint": "oxlint .",
-    "prepublishOnly": "napi prepublish -t npm --tagstyle npm",
-    "test": "ava",
+    "test": "npm run test:engine",
     "version": "napi version",
-    "prepare": "husky"
+    "test:engine": "node --expose-gc --test --test-concurrency=1 __test__/engine/*.test.cjs",
+    "test:delivery": "node --test __test__/delivery/*.test.cjs",
+    "assemble": "node scripts/assemble.cjs artifacts",
+    "test:package": "node scripts/test-package.cjs"
   },
   "devDependencies": {
-    "@emnapi/core": "^1.4.3",
-    "@emnapi/runtime": "^1.4.3",
-    "@napi-rs/cli": "^3.0.0",
-    "@oxc-node/core": "^0.0.29",
+    "@napi-rs/cli": "^3.12.0",
     "@taplo/cli": "^0.7.0",
-    "@tybys/wasm-util": "^0.10.0",
-    "ava": "^6.4.0",
-    "chalk": "^5.4.1",
-    "husky": "^9.1.7",
-    "lint-staged": "^16.1.2",
-    "npm-run-all2": "^8.0.4",
-    "oxlint": "^1.3.0",
-    "prettier": "^3.6.0",
-    "typescript": "^5.8.3"
-  },
-  "lint-staged": {
-    "*.@(js|ts|tsx)": [
-      "oxlint --fix"
-    ],
-    "*.@(js|ts|tsx|yml|yaml|md|json)": [
-      "prettier --write"
-    ],
-    "*.toml": [
-      "taplo format"
-    ]
-  },
-  "ava": {
-    "extensions": {
-      "ts": "module",
-      "js": true
-    },
-    "timeout": "2m",
-    "workerThreads": false,
-    "environmentVariables": {
-      "OXC_TSCONFIG_PATH": "./__test__/tsconfig.json"
-    },
-    "nodeArguments": [
-      "--import",
-      "@oxc-node/core/register"
-    ]
+    "@types/node": "^24.19.5",
+    "js-yaml": "^5.6.0",
+    "npm-run-all2": "^9.1.0",
+    "oxlint": "^1.98.0",
+    "prettier": "^3.10.3",
+    "typescript": "^7.0.2"
   },
   "prettier": {
     "printWidth": 120,
@@ -109,5 +75,17 @@
     "singleQuote": true,
     "arrowParens": "always"
   },
-  "packageManager": "yarn@4.9.2"
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "require": "./index.js",
+      "default": "./index.js"
+    },
+    "./engine": {
+      "types": "./engine/index.d.ts",
+      "import": "./engine/index.mjs",
+      "require": "./engine/index.cjs"
+    },
+    "./package.json": "./package.json"
+  }
 }

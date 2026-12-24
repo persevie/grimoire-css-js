@@ -1,6 +1,5 @@
 #!/usr/bin/env node
 
-const { start } = require("./index.js");
+const { runCli } = require('./index.js')
 
-const mode = process.argv[2];
-start(mode);
+process.exitCode = runCli(process.argv.slice(2))
